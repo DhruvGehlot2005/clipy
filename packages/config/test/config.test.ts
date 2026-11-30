@@ -269,6 +269,19 @@ describe("transcription presets", () => {
     expect(loadConfig(env).transcription).toEqual({ kind: "revai", apiKey: "rev-file-key" });
   });
 
+  it("accepts speechmatics with a key and optional model", () => {
+    saveConfig({ transcription: { kind: "speechmatics", apiKey: "sm-key", model: "enhanced" } }, env);
+    expect(loadConfig(env).transcription).toEqual({ kind: "speechmatics", apiKey: "sm-key", model: "enhanced" });
+    const empty = { CLIPY_LOCAL_CONFIG: join(dir, "absent.json") };
+    expect(errorOf(() => loadConfig({ ...empty, CLIPY_TRANSCRIBE: "speechmatics" })).message).toMatch(
+      /speechmatics needs an API key.*CLIPY_TRANSCRIBE_API_KEY/,
+    );
+    expect(loadConfig({ ...empty, CLIPY_TRANSCRIBE: "speechmatics", CLIPY_TRANSCRIBE_API_KEY: "sm-env" }).transcription).toEqual({
+      kind: "speechmatics",
+      apiKey: "sm-env",
+    });
+  });
+
   it("refuses a transcription key or hosted model without CLIPY_TRANSCRIBE", () => {
     const missing = { CLIPY_LOCAL_CONFIG: join(dir, "absent.json") };
     const secret = "sk-transcribe-secret-123";
